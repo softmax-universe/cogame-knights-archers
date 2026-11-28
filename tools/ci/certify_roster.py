@@ -16,6 +16,7 @@ class ModelFixture(BaseHTTPRequestHandler):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         action = reply(request, int(self.headers["X-Coworld-Player-Slot"]))
         response = {
+            "model": request["model"],
             "content": [{"type": "text", "text": action}],
             "stop_reason": "end_turn",
             "choices": [{"message": {"role": "assistant", "content": action}, "finish_reason": "stop"}],
