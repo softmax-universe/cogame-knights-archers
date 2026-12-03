@@ -57,7 +57,7 @@ block numAgentsIsFourEverywhere:
         firstPlayer["env"]["COWORLD_LLM_ENABLED"].getStr() == "true",
     "first manifest player must set COWORLD_LLM_ENABLED=true")
   check(firstPlayer["env"].hasKey("COWORLD_LLM_MODEL") and
-        firstPlayer["env"]["COWORLD_LLM_MODEL"].getStr() == "anthropic/claude-haiku-4.5",
+        firstPlayer["env"]["COWORLD_LLM_MODEL"].getStr() == "anthropic/claude-haiku-5.5",
     "first manifest player must set default COWORLD_LLM_MODEL")
   check(not firstPlayer["env"].hasKey("PLAYER_SCRIPTED"),
     "native model player must not set PLAYER_SCRIPTED")

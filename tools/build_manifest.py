@@ -281,7 +281,7 @@ manifest = {
             "run": ["/bin/knights-archers-player"],
             "env": {
                 "COWORLD_LLM_ENABLED": "true",
-                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
                 "PLAYER_PROMPT": (
                     "Hold the gate line. Coordinate targets with your squad; "
                     "archers stay outside zombie reach."),
