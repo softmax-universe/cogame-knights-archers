@@ -22,7 +22,7 @@ type
 proc newLlmClient*(): LlmClient =
   result = LlmClient(
     endpoint: getEnv("COWORLD_LLM_ENDPOINT").strip().strip(chars = {'/'}, leading = false),
-    model: getEnv("COWORLD_LLM_MODEL", "anthropic/claude-haiku-4.5"),
+    model: getEnv("COWORLD_LLM_MODEL", "anthropic/claude-haiku-5.5"),
     temperature: parseFloat(getEnv("COWORLD_LLM_TEMPERATURE", "1")),
     maxOutputTokens: max(1, parseInt(getEnv("PLAYER_MAX_OUTPUT_TOKENS", $DefaultMaxOutputTokens))))
   if classify(result.temperature) in {fcNan, fcInf, fcNegInf} or
