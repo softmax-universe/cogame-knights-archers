@@ -31,16 +31,26 @@ proc newLlmClient*(): LlmClient =
   result.disabled = result.endpoint.len == 0
   if not result.disabled: result.curl = newCurly()
 
-proc requestFor*(client: LlmClient, system, user: string, slot: int):
+proc requestFor*(client: LlmClient, system, user: string, slot: int, unitId: string):
     tuple[url: string, headers: HttpHeaders, body: string] =
   doAssert slot >= 0 and slot < MaxHeroSeats
   result.url = client.endpoint & "/v1/messages"
   result.headers["content-type"] = "application/json"
   result.headers["anthropic-version"] = "2023-06-01"
   result.headers["X-Coworld-Player-Slot"] = $slot
-  result.body = $(%*{"model": client.model, "temperature": client.temperature,
+  var body = %*{"model": client.model, "temperature": client.temperature,
     "max_tokens": client.maxOutputTokens, "system": system,
-    "messages": [{"role": "user", "content": user}]})
+    "messages": [{"role": "user", "content": user}]}
+  if client.model == "anthropic/claude-haiku-5.5":
+    body["thinking"] = %*{"type": "disabled"}
+    let point = %*{"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+    let cog = %*{"type": "object", "additionalProperties": false, "required": ["id", "intent", "target"],
+      "properties": {"id": {"type": "string", "enum": [unitId]}, "intent": {"type": "string", "enum": ["intercept", "hold", "screen", "focus", "fall_back", "regroup"]},
+        "target": point, "say": {"type": "string", "maxLength": 10}, "face": point}}
+    body["output_config"] = %*{"format": {"type": "json_schema", "schema": {
+      "type": "object", "additionalProperties": false, "required": ["cog"],
+      "properties": {"cog": cog, "note": {"type": "string", "maxLength": 160}}}}}
+  result.body = $body
 
 proc textOf*(client: LlmClient, response: Response): LlmCompletion =
   if response.code in [401, 403]:

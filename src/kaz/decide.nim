@@ -552,7 +552,7 @@ proc turn*(
           let proposal = directive.actionJson()
           evidence.parsedAction = proposal
           if evidence.origin == aoModel:
-            let generated = jsonProposal(evidence.response.getStr())
+            let generated = modelProposal(evidence.response.getStr(), evidence.request)
             if not generated.ok: raise newException(DirectiveError, generated.reason)
             let independentlyParsed = parseSquadDirective(generated.node, ids, commanded,
               MapWidth - 1, MapHeight - 1)

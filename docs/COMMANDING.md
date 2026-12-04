@@ -49,6 +49,8 @@ timed-out, infrastructure-failed, or invalid reply records the failure cause
 and terminates the interrupted episode unscored rather than substituting a
 scripted or idle move.
 
+The bundled Haiku 5.5 player requests one hero order in a `cog` object and an optional top-level `note`. The player places that order in the one-entry `cogs` array before sending it over the socket. The game independently decodes the recorded provider reply and validates its order against the submitted directive. The trajectory retains the original request and reply.
+
 ## What actually wins
 
 - **The line, not the kill count.** A cleared wave is worth 20 kills, and a wave

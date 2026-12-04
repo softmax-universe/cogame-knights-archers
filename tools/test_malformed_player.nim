@@ -26,7 +26,7 @@ while sent < 4:
     let view = decision["view"]
     let system = systemPromptFor(promptSelection(decision["prompt_configuration"]), view["you"]["role"].getStr())
     let user = userMessage(getEnv("PLAYER_PROMPT"), $view)
-    let request = client.requestFor(system, user, decision["slot"].getInt())
+    let request = client.requestFor(system, user, decision["slot"].getInt(), view["you"]["id"].getStr())
     var evidence = newDecisionAttempt($decision["id"].getInt(), "malformed-wire-fixture", aoModel)
     evidence.prompt = %*[{"role": "system", "content": system}, {"role": "user", "content": user}]
     evidence.request = parseJson(request.body)
