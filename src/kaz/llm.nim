@@ -48,10 +48,8 @@ proc requestFor*(client: LlmClient, system, user: string, slot: int, unitId: str
       "properties": {"id": {"type": "string", "enum": [unitId]}, "intent": {"type": "string", "enum": ["intercept", "hold", "screen", "focus", "fall_back", "regroup"]},
         "target": point, "say": {"type": "string", "maxLength": 10}, "face": point}}
     body["output_config"] = %*{"format": {"type": "json_schema", "schema": {
-      "type": "object", "additionalProperties": false, "required": ["cogs"],
-      "properties": {"cogs": {"type": "array", "minItems": 1, "maxItems": 1, "items": cog,
-        "description": "Exactly one order for " & unitId & " on this turn."},
-        "note": {"type": "string", "maxLength": 160}}}}}
+      "type": "object", "additionalProperties": false, "required": ["cog"],
+      "properties": {"cog": cog, "note": {"type": "string", "maxLength": 160}}}}}
   result.body = $body
 
 proc textOf*(client: LlmClient, response: Response): LlmCompletion =

@@ -153,6 +153,21 @@ proc jsonProposal*(text: string): JsonProposal =
     return parseJsonObject(trimmed[firstNl + 1 ..< lastNl])
   parseJsonObject(trimmed)
 
+proc modelProposal*(text: string, request: JsonNode): JsonProposal =
+  ## The single-hero provider encoding carries exactly one order. The action
+  ## socket and the engine always use the standard squad directive.
+  result = jsonProposal(text)
+  let singleHero = request{"output_config", "format", "schema", "properties", "cog"}
+  if not result.ok or singleHero.isNil: return
+  let raw = result.node
+  if not raw.hasKey("cog") or raw["cog"].kind != JObject:
+    return JsonProposal(reason: "single-hero reply requires one cog object")
+  for key, _ in raw:
+    if key notin ["cog", "note"]:
+      return JsonProposal(reason: "unexpected single-hero field: " & key)
+  result.node = %*{"cogs": [raw["cog"]]}
+  if raw.hasKey("note"): result.node["note"] = raw["note"]
+
 proc readCoord(node: JsonNode): tuple[ok: bool, value: int] =
   ## One target/face coordinate: a finite JSON number (int or float).
   if node.isNil:

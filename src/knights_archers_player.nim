@@ -143,10 +143,11 @@ when isMainModule:
               reply["cause"] = %"no_credentials"
             else:
               let unitId = view["you"]["id"].getStr()
-              let system = systemPromptFor(selection, view["you"]["role"].getStr()) &
-                "\nYou control exactly " & unitId & ". The response has space for one order. " &
-                "Choose one intent now. Never list alternatives, a second intent, or a future turn in cogs. " &
-                "Write any strategy in the top-level note, in one short sentence."
+              var system = systemPromptFor(selection, view["you"]["role"].getStr())
+              if client.model == "anthropic/claude-haiku-5.5":
+                system = system.replace("\"cogs\":[{", "\"cog\":{").replace("\"}]}", "\"}}")
+                system.add("\nReturn one cog object for " & unitId &
+                  ", with exactly one intent. Put any strategy in the optional top-level note.")
               let user = userMessage(prompt, $view)
               let request = client.requestFor(system, user, decision["slot"].getInt(), unitId)
               evidence.prompt = %*[{"role": "system", "content": system},
@@ -177,7 +178,7 @@ when isMainModule:
                   evidence.completionEvidence(completion.payload.get())
                   evidence.response = %completion.text
                 if completion.ok:
-                  let proposal = jsonProposal(completion.text)
+                  let proposal = modelProposal(completion.text, evidence.request)
                   if proposal.ok:
                     reply["action"] = proposal.node
                   else:
