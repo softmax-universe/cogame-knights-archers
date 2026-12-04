@@ -42,5 +42,7 @@ def reply(request, slot):
     }
     properties = request.get("output_config", {}).get("format", {}).get("schema", {}).get("properties", {})
     if "cog" in properties:
-        action["cog"] = action.pop("cogs")[0]
+        cog = action.pop("cogs")[0]
+        del cog["face"]
+        action["cog"] = cog
     return json.dumps(action)
