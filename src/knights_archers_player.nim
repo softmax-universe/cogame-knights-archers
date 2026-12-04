@@ -144,7 +144,7 @@ when isMainModule:
             else:
               let system = systemPromptFor(selection, view["you"]["role"].getStr())
               let user = userMessage(prompt, $view)
-              let request = client.requestFor(system, user, decision["slot"].getInt())
+              let request = client.requestFor(system, user, decision["slot"].getInt(), view["you"]["id"].getStr())
               evidence.prompt = %*[{"role": "system", "content": system},
                 {"role": "user", "content": user}]
               evidence.request = parseJson(request.body)

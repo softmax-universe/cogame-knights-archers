@@ -31,7 +31,7 @@ proc newLlmClient*(): LlmClient =
   result.disabled = result.endpoint.len == 0
   if not result.disabled: result.curl = newCurly()
 
-proc requestFor*(client: LlmClient, system, user: string, slot: int):
+proc requestFor*(client: LlmClient, system, user: string, slot: int, unitId: string):
     tuple[url: string, headers: HttpHeaders, body: string] =
   doAssert slot >= 0 and slot < MaxHeroSeats
   result.url = client.endpoint & "/v1/messages"
@@ -45,7 +45,7 @@ proc requestFor*(client: LlmClient, system, user: string, slot: int):
     body["thinking"] = %*{"type": "disabled"}
     let point = %*{"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
     let cog = %*{"type": "object", "additionalProperties": false, "required": ["id", "intent", "target"],
-      "properties": {"id": {"type": "string"}, "intent": {"type": "string", "enum": ["intercept", "hold", "screen", "focus", "fall_back", "regroup"]},
+      "properties": {"id": {"type": "string", "enum": [unitId]}, "intent": {"type": "string", "enum": ["intercept", "hold", "screen", "focus", "fall_back", "regroup"]},
         "target": point, "say": {"type": "string"}, "face": point}}
     body["output_config"] = %*{"format": {"type": "json_schema", "schema": {
       "type": "object", "additionalProperties": false, "required": ["cogs"],
@@ -166,7 +166,7 @@ proc userMessage*(operatorPrompt: string, viewJson: string): string =
   ## The user message: the operator's guidance, a blank line, then the seat's
   ## view. The view is built server-side from the seat's fog (see decide.nim).
   operatorBlock(operatorPrompt) & viewJson &
-    "\nSubmit exactly one order for you.id. Other heroes choose their own orders independently."
+    "\nSubmit exactly one order for you.id. Choose a single intent. Submit only your final choice. Other heroes choose their own orders independently."
 
 proc responseEvidence*(attempt: var DecisionAttempt, headers: HttpHeaders, body: string) =
   ## Preserve native metadata before the existing domain completion parser runs.
