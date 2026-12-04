@@ -38,9 +38,12 @@ proc requestFor*(client: LlmClient, system, user: string, slot: int):
   result.headers["content-type"] = "application/json"
   result.headers["anthropic-version"] = "2023-06-01"
   result.headers["X-Coworld-Player-Slot"] = $slot
-  result.body = $(%*{"model": client.model, "temperature": client.temperature,
+  var body = %*{"model": client.model, "temperature": client.temperature,
     "max_tokens": client.maxOutputTokens, "system": system,
-    "messages": [{"role": "user", "content": user}]})
+    "messages": [{"role": "user", "content": user}]}
+  if client.model == "anthropic/claude-haiku-5.5":
+    body["thinking"] = %*{"type": "disabled"}
+  result.body = $body
 
 proc textOf*(client: LlmClient, response: Response): LlmCompletion =
   if response.code in [401, 403]:
