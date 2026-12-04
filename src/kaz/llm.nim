@@ -46,11 +46,12 @@ proc requestFor*(client: LlmClient, system, user: string, slot: int, unitId: str
     let point = %*{"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
     let cog = %*{"type": "object", "additionalProperties": false, "required": ["id", "intent", "target"],
       "properties": {"id": {"type": "string", "enum": [unitId]}, "intent": {"type": "string", "enum": ["intercept", "hold", "screen", "focus", "fall_back", "regroup"]},
-        "target": point, "say": {"type": "string"}, "face": point}}
+        "target": point, "say": {"type": "string", "maxLength": 10}, "face": point}}
     body["output_config"] = %*{"format": {"type": "json_schema", "schema": {
       "type": "object", "additionalProperties": false, "required": ["cogs"],
-      "properties": {"cogs": {"type": "array", "minItems": 1, "maxItems": 1, "items": cog},
-        "note": {"type": "string"}}}}}
+      "properties": {"cogs": {"type": "array", "minItems": 1, "maxItems": 1, "items": cog,
+        "description": "Exactly one order for " & unitId & " on this turn."},
+        "note": {"type": "string", "maxLength": 160}}}}}
   result.body = $body
 
 proc textOf*(client: LlmClient, response: Response): LlmCompletion =
@@ -165,8 +166,7 @@ proc operatorBlock*(prompt: string): string =
 proc userMessage*(operatorPrompt: string, viewJson: string): string =
   ## The user message: the operator's guidance, a blank line, then the seat's
   ## view. The view is built server-side from the seat's fog (see decide.nim).
-  operatorBlock(operatorPrompt) & viewJson &
-    "\nSubmit exactly one order for you.id. Choose a single intent. Submit only your final choice. Other heroes choose their own orders independently."
+  operatorBlock(operatorPrompt) & viewJson
 
 proc responseEvidence*(attempt: var DecisionAttempt, headers: HttpHeaders, body: string) =
   ## Preserve native metadata before the existing domain completion parser runs.

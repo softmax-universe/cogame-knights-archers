@@ -142,9 +142,13 @@ when isMainModule:
               reply["source"] = %"fallback"
               reply["cause"] = %"no_credentials"
             else:
-              let system = systemPromptFor(selection, view["you"]["role"].getStr())
+              let unitId = view["you"]["id"].getStr()
+              let system = systemPromptFor(selection, view["you"]["role"].getStr()) &
+                "\nYou control exactly " & unitId & ". The response has space for one order. " &
+                "Choose one intent now. Never list alternatives, a second intent, or a future turn in cogs. " &
+                "Write any strategy in the top-level note, in one short sentence."
               let user = userMessage(prompt, $view)
-              let request = client.requestFor(system, user, decision["slot"].getInt(), view["you"]["id"].getStr())
+              let request = client.requestFor(system, user, decision["slot"].getInt(), unitId)
               evidence.prompt = %*[{"role": "system", "content": system},
                 {"role": "user", "content": user}]
               evidence.request = parseJson(request.body)
