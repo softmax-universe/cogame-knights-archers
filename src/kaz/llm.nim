@@ -43,6 +43,14 @@ proc requestFor*(client: LlmClient, system, user: string, slot: int):
     "messages": [{"role": "user", "content": user}]}
   if client.model == "anthropic/claude-haiku-5.5":
     body["thinking"] = %*{"type": "disabled"}
+    let point = %*{"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+    let cog = %*{"type": "object", "additionalProperties": false, "required": ["id", "intent", "target"],
+      "properties": {"id": {"type": "string"}, "intent": {"type": "string", "enum": ["intercept", "hold", "screen", "focus", "fall_back", "regroup"]},
+        "target": point, "say": {"type": "string"}, "face": point}}
+    body["output_config"] = %*{"format": {"type": "json_schema", "schema": {
+      "type": "object", "additionalProperties": false, "required": ["cogs"],
+      "properties": {"cogs": {"type": "array", "minItems": 1, "maxItems": 1, "items": cog},
+        "note": {"type": "string"}}}}}
   result.body = $body
 
 proc textOf*(client: LlmClient, response: Response): LlmCompletion =
