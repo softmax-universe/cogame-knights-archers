@@ -165,7 +165,8 @@ proc operatorBlock*(prompt: string): string =
 proc userMessage*(operatorPrompt: string, viewJson: string): string =
   ## The user message: the operator's guidance, a blank line, then the seat's
   ## view. The view is built server-side from the seat's fog (see decide.nim).
-  operatorBlock(operatorPrompt) & viewJson
+  operatorBlock(operatorPrompt) & viewJson &
+    "\nSubmit exactly one order for you.id. Other heroes choose their own orders independently."
 
 proc responseEvidence*(attempt: var DecisionAttempt, headers: HttpHeaders, body: string) =
   ## Preserve native metadata before the existing domain completion parser runs.
